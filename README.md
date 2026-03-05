@@ -10,6 +10,7 @@ python src/task_cli.py add "Aprender git add"
 python src/task_cli.py list
 python src/task_cli.py done 1
 python src/task_cli.py reopen 1
+python src/task_cli.py edit 1 "Aprender git cherry-pick"
 python src/task_cli.py stats
 python src/task_cli.py delete 1
 ```

@@ -69,6 +69,20 @@ def delete_task(task_id: int, path: Path = DATA_FILE):
     return True
 
 
+def edit_task(task_id: int, description: str, path: Path = DATA_FILE):
+    description = description.strip()
+    if not description:
+        raise ValueError("Task description cannot be empty")
+
+    tasks = load_tasks(path)
+    for task in tasks:
+        if task["id"] == task_id:
+            task["description"] = description
+            save_tasks(tasks, path)
+            return True
+    return False
+
+
 def task_stats(path: Path = DATA_FILE):
     tasks = load_tasks(path)
     total = len(tasks)
@@ -94,6 +108,10 @@ def build_parser():
 
     delete_parser = subparsers.add_parser("delete", help="Delete task by id")
     delete_parser.add_argument("id", type=int, help="Task id")
+
+    edit_parser = subparsers.add_parser("edit", help="Edit task description by id")
+    edit_parser.add_argument("id", type=int, help="Task id")
+    edit_parser.add_argument("description", nargs="+", help="New task description")
 
     subparsers.add_parser("stats", help="Show summary of tasks")
 
@@ -123,6 +141,12 @@ def main():
     elif args.command == "delete":
         if delete_task(args.id):
             print(f"Task {args.id} deleted")
+        else:
+            print(f"Task {args.id} not found")
+    elif args.command == "edit":
+        description = " ".join(args.description)
+        if edit_task(args.id, description):
+            print(f"Task {args.id} updated")
         else:
             print(f"Task {args.id} not found")
     elif args.command == "stats":

@@ -6,6 +6,7 @@ from src.task_cli import (
     add_task,
     complete_task,
     delete_task,
+    edit_task,
     load_tasks,
     reopen_task,
     task_stats,
@@ -39,6 +40,25 @@ class TaskCliTests(unittest.TestCase):
             db_path = Path(temp_dir) / "tasks.json"
             with self.assertRaises(ValueError):
                 add_task("   ", db_path)
+
+    def test_edit_task_updates_description(self):
+        with TemporaryDirectory() as temp_dir:
+            db_path = Path(temp_dir) / "tasks.json"
+            task_id = add_task("Old text", db_path)
+
+            self.assertTrue(edit_task(task_id, "New text", db_path))
+            tasks = load_tasks(db_path)
+            self.assertEqual(tasks[0]["description"], "New text")
+
+            self.assertFalse(edit_task(99, "Does not exist", db_path))
+
+    def test_edit_task_rejects_empty_text(self):
+        with TemporaryDirectory() as temp_dir:
+            db_path = Path(temp_dir) / "tasks.json"
+            task_id = add_task("Keep me", db_path)
+
+            with self.assertRaises(ValueError):
+                edit_task(task_id, "   ", db_path)
 
 
 if __name__ == "__main__":
