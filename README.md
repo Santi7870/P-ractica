@@ -9,7 +9,9 @@ Proyecto de practica para aprender comandos de Git con un ejemplo real.
 python src/task_cli.py add "Aprender git add"
 python src/task_cli.py list
 python src/task_cli.py done 1
-python src/task_cli.py list
+python src/task_cli.py reopen 1
+python src/task_cli.py stats
+python src/task_cli.py delete 1
 ```
 
 ### Ejecutar tests
@@ -19,8 +21,8 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## Flujo Git sugerido
 ```bash
-git switch -c feature/task-cli
+git switch -c feature/task-cli-v2
 git add .
-git commit -m "feat: create task tracker cli"
-git push -u origin feature/task-cli
+git commit -m "feat: add reopen delete and stats commands"
+git push -u origin feature/task-cli-v2
 ```

@@ -1,26 +1,38 @@
-﻿import json
-import unittest
+﻿import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from src.task_cli import add_task, complete_task, load_tasks
+from src.task_cli import (
+    add_task,
+    complete_task,
+    delete_task,
+    load_tasks,
+    reopen_task,
+    task_stats,
+)
 
 
 class TaskCliTests(unittest.TestCase):
-    def test_add_and_complete_task(self):
+    def test_task_lifecycle_and_stats(self):
         with TemporaryDirectory() as temp_dir:
             db_path = Path(temp_dir) / "tasks.json"
 
-            task_id = add_task("Learn git branching", db_path)
-            self.assertEqual(task_id, 1)
+            first_id = add_task("Learn git branching", db_path)
+            second_id = add_task("Practice merge and rebase", db_path)
+            self.assertEqual(first_id, 1)
+            self.assertEqual(second_id, 2)
 
-            tasks = load_tasks(db_path)
-            self.assertEqual(len(tasks), 1)
-            self.assertFalse(tasks[0]["done"])
+            self.assertTrue(complete_task(1, db_path))
+            stats = task_stats(db_path)
+            self.assertEqual(stats, {"total": 2, "completed": 1, "pending": 1})
 
-            result = complete_task(1, db_path)
-            self.assertTrue(result)
-            self.assertTrue(load_tasks(db_path)[0]["done"])
+            self.assertTrue(reopen_task(1, db_path))
+            stats = task_stats(db_path)
+            self.assertEqual(stats, {"total": 2, "completed": 0, "pending": 2})
+
+            self.assertTrue(delete_task(2, db_path))
+            self.assertFalse(delete_task(99, db_path))
+            self.assertEqual(len(load_tasks(db_path)), 1)
 
     def test_add_task_rejects_empty_text(self):
         with TemporaryDirectory() as temp_dir:

@@ -50,6 +50,33 @@ def complete_task(task_id: int, path: Path = DATA_FILE):
     return False
 
 
+def reopen_task(task_id: int, path: Path = DATA_FILE):
+    tasks = load_tasks(path)
+    for task in tasks:
+        if task["id"] == task_id:
+            task["done"] = False
+            save_tasks(tasks, path)
+            return True
+    return False
+
+
+def delete_task(task_id: int, path: Path = DATA_FILE):
+    tasks = load_tasks(path)
+    filtered_tasks = [task for task in tasks if task["id"] != task_id]
+    if len(filtered_tasks) == len(tasks):
+        return False
+    save_tasks(filtered_tasks, path)
+    return True
+
+
+def task_stats(path: Path = DATA_FILE):
+    tasks = load_tasks(path)
+    total = len(tasks)
+    completed = sum(1 for task in tasks if task["done"])
+    pending = total - completed
+    return {"total": total, "completed": completed, "pending": pending}
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description="Simple task tracker CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -61,6 +88,14 @@ def build_parser():
 
     done_parser = subparsers.add_parser("done", help="Mark task as completed")
     done_parser.add_argument("id", type=int, help="Task id")
+
+    reopen_parser = subparsers.add_parser("reopen", help="Mark task as pending")
+    reopen_parser.add_argument("id", type=int, help="Task id")
+
+    delete_parser = subparsers.add_parser("delete", help="Delete task by id")
+    delete_parser.add_argument("id", type=int, help="Task id")
+
+    subparsers.add_parser("stats", help="Show summary of tasks")
 
     return parser
 
@@ -80,6 +115,21 @@ def main():
             print(f"Task {args.id} completed")
         else:
             print(f"Task {args.id} not found")
+    elif args.command == "reopen":
+        if reopen_task(args.id):
+            print(f"Task {args.id} reopened")
+        else:
+            print(f"Task {args.id} not found")
+    elif args.command == "delete":
+        if delete_task(args.id):
+            print(f"Task {args.id} deleted")
+        else:
+            print(f"Task {args.id} not found")
+    elif args.command == "stats":
+        stats = task_stats()
+        print(f"Total: {stats['total']}")
+        print(f"Completed: {stats['completed']}")
+        print(f"Pending: {stats['pending']}")
 
 
 if __name__ == "__main__":
